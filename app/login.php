@@ -434,6 +434,9 @@ $timedOut  = isset($_GET['timeout']);
             opacity: 1;
             visibility: visible;
         }
+        /* płynna zmiana napisu na ekranie weryfikacji (Weryfikowanie… → Witaj, …) */
+        #verify-text { transition: opacity 0.35s ease, transform 0.35s ease; }
+        #verify-text.swap { opacity: 0; transform: translateY(6px); }
         .verify-screen.hide-instant {
             transition: none;
             opacity: 0;
@@ -942,6 +945,7 @@ $timedOut  = isset($_GET['timeout']);
     var I18N = {
         emptyFields:      '<?= addslashes(t('login_empty_fields')) ?>',
         welcomeBack:      '<?= addslashes(t('login_welcome_back')) ?>',
+        welcome:          '<?= addslashes(t('login_welcome')) ?>',
         genericError:     '<?= addslashes(t('common_error_generic')) ?>',
         connectionError:  '<?= addslashes(t('common_error_connection')) ?>',
         resendSending:    '<?= addslashes(t('twofa_resend_sending')) ?>',
@@ -956,6 +960,14 @@ $timedOut  = isset($_GET['timeout']);
     };
 
     // ─── Loading screen ───
+    // Płynna podmiana tekstu (fade out → nowy tekst → fade in); tekst jako textContent, więc imię jest bezpieczne
+    function swapVerifyText(el, newText) {
+        el.classList.add('swap');
+        setTimeout(function() {
+            el.textContent = newText;
+            el.classList.remove('swap');
+        }, 350);
+    }
     var loadingScreen = document.getElementById('loading-screen');
     if (loadingScreen) {
         setTimeout(function() { loadingScreen.classList.add('hide'); }, 5500);
@@ -1042,10 +1054,13 @@ $timedOut  = isset($_GET['timeout']);
             .then(function(data) {
                 if (data.status === 'trusted') {
                     // Zaufane urządzenie — overlay zostaje z nowym tekstem, redirect
-                    text.textContent = I18N.welcomeBack.replace('{name}', data.display_name || '');
+                    // Tak samo jak przy pierwszym logowaniu: chwila na „Weryfikowanie…”, potem powitanie
+                    setTimeout(function() {
+                        swapVerifyText(text, I18N.welcomeBack.replace('{name}', data.display_name || ''));
+                    }, 700);
                     setTimeout(function() {
                         window.location.href = data.redirect;
-                    }, 800);
+                    }, 2200);
                 } else if (data.status === 'ok') {
                     document.getElementById('phone-display').textContent = data.phone_masked;
                     document.getElementById('alert-2fa').style.display  = 'none';
@@ -1168,9 +1183,15 @@ $timedOut  = isset($_GET['timeout']);
                     var text   = document.getElementById('verify-text');
                     text.textContent = I18N.verifying;
                     verifyScreen.classList.add('show');
+                    // Chwila na „Weryfikowanie…”, potem płynna zmiana na powitanie z imieniem
+                    if (data.display_name) {
+                        setTimeout(function() {
+                            swapVerifyText(text, I18N.welcome.replace('{name}', data.display_name));
+                        }, 700);
+                    }
                     setTimeout(function() {
                         window.location.href = data.redirect;
-                    }, 800);
+                    }, data.display_name ? 2200 : 800);
                 } else {
                     // Ukryj "Wysłano kod..." gdy pojawia się błąd
                     alertInfo.style.display = 'none';

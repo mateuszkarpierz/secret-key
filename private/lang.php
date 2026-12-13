@@ -58,6 +58,7 @@ $lang = [
     'login_submit_btn'            => 'Zaloguj się',
     'login_empty_fields'          => 'Wpisz login i hasło.',
     'login_welcome_back'          => 'Witaj ponownie, {name}…',
+    'login_welcome'               => 'Witaj, {name}…',
     'login_footer_restricted'     => 'obszar zastrzeżony &nbsp;·&nbsp; autoryzacja wymagana',
 
     // ── LOGIN.PHP — krok 2 (weryfikacja SMS) ──

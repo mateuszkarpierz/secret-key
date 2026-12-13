@@ -42,7 +42,7 @@ if ($result === 'ok' && $remember) {
 
 switch ($result) {
     case 'ok':
-        echo json_encode(['status' => 'ok', 'redirect' => PROTECTED_PAGE]);
+        echo json_encode(['status' => 'ok', 'redirect' => PROTECTED_PAGE, 'display_name' => $_SESSION['display_name'] ?? '']);
         break;
 
     case 'invalid':
