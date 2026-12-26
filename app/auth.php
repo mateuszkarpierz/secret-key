@@ -290,6 +290,10 @@ function attemptLogin(string $username, string $password): array {
 
     if ($smsResult !== true) {
         sk_log("2FA SMS ERROR: '$username' ($phoneFull) — $smsResult");
+        // Hasło było poprawne, a problem leży po stronie bramki SMS, więc nie karzemy osoby blokadą
+        // „zbyt wiele nieudanych prób” (zerujemy liczniki logowania). Limit SMS-ów nie rośnie: liczy tylko udane wysyłki.
+        rateLimitReset($key);
+        rateLimitReset($userKey);
         return ['status' => 'sms_error', 'message' => t('auth_sms_send_failed')];
     }
 
