@@ -316,7 +316,7 @@ Open `dashboard.html` locally in your browser. It has three tabs:
 3. For each designated person: login, password, first name, last name, phone number, and whether they should be visible on the holder list in the panel
 4. Downloadable files (password database, 2FA database, program installer): key, button label, filename
 5. The instruction steps for the panel (formatting: `**bold**` / `*italic*`)
-6. Optional: an email notification for every login (recipient address, sender, `panel_url`, the panel's domain address with subdomain, e.g. `https://my-domain.com`; since v3.1.4 it matters for security, so enter exactly your own domain)
+6. Optional: an email notification for every login (recipient address, sender, `panel_url`, the panel's domain address with subdomain, e.g. `https://my-domain.com`; since v3.1.4 it matters for security, so enter exactly your own domain). **`panel_url` is required when you enable e-mail notifications** (the Panic Button link in the email is built from it).
 7. Click "Generate configuration" and download the generated `secret-key.php` file
 
 **Encryption**: splits the master password into Shamir shares:

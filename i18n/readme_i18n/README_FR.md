@@ -316,7 +316,7 @@ Ouvrez `dashboard.html` localement dans votre navigateur. Il comporte trois ongl
 3. Pour chaque personne désignée : identifiant, mot de passe, prénom, nom, numéro de téléphone et si elle doit être visible sur la liste des détenteurs dans le panneau
 4. Fichiers téléchargeables (base de mots de passe, base 2FA, installateur du programme) : clé, libellé du bouton, nom de fichier
 5. Les étapes d'instructions pour le panneau (mise en forme : `**gras**` / `*italique*`)
-6. Optionnel : une notification e-mail à chaque connexion (adresse du destinataire, expéditeur, `panel_url`, l'adresse du domaine du panneau avec sous-domaine, p. ex. `https://mon-domaine.fr` ; depuis la v3.1.4 elle compte pour la sécurité, saisissez donc exactement votre domaine)
+6. Optionnel : une notification e-mail à chaque connexion (adresse du destinataire, expéditeur, `panel_url`, l'adresse du domaine du panneau avec sous-domaine, p. ex. `https://mon-domaine.fr` ; depuis la v3.1.4 elle compte pour la sécurité, saisissez donc exactement votre domaine). **`panel_url` est obligatoire lorsque vous activez les notifications par e-mail** (le lien du Panic Button dans l'e-mail en est dérivé).
 7. Cliquez sur « Générer la configuration » et téléchargez le fichier `secret-key.php` généré
 
 **Chiffrement** : divise le mot de passe principal en fragments Shamir :

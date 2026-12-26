@@ -316,7 +316,7 @@ Das System kombiniert **neun unabhängige Schutzebenen**: die Kompromittierung e
 3. Für jede beauftragte Person: Login, Passwort, Vorname, Nachname, Telefonnummer und ob sie in der Inhaberliste im Panel sichtbar sein soll
 4. Herunterladbare Dateien (Passwortdatenbank, 2FA-Datenbank, Programm-Installer): Schlüssel, Button-Beschriftung, Dateiname
 5. Die Anleitungsschritte für das Panel (Formatierung: `**fett**` / `*kursiv*`)
-6. Optional: eine E-Mail-Benachrichtigung bei jeder Anmeldung (Empfängeradresse, Absender, `panel_url`, die Domain-Adresse des Panels inkl. Subdomain, z. B. `https://meine-domain.de`; seit v3.1.4 sicherheitsrelevant, tragen Sie daher genau Ihre eigene Domain ein)
+6. Optional: eine E-Mail-Benachrichtigung bei jeder Anmeldung (Empfängeradresse, Absender, `panel_url`, die Domain-Adresse des Panels inkl. Subdomain, z. B. `https://meine-domain.de`; seit v3.1.4 sicherheitsrelevant, tragen Sie daher genau Ihre eigene Domain ein). **`panel_url` ist erforderlich, wenn Sie E-Mail-Benachrichtigungen aktivieren** (daraus wird der Panic-Button-Link in der E-Mail gebildet).
 7. Klicken Sie auf „Konfiguration generieren" und laden Sie die generierte Datei `secret-key.php` herunter
 
 **Verschlüsselung**: teilt das Master-Passwort in Shamir-Anteile auf:

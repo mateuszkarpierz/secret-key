@@ -316,7 +316,7 @@ Abra o `dashboard.html` localmente no seu navegador. Ele tem três abas:
 3. Para cada pessoa designada: login, senha, nome, sobrenome, número de telefone e se ela deve ficar visível na lista de titulares no painel
 4. Arquivos para download (banco de senhas, banco 2FA, instalador do programa): chave, rótulo do botão, nome do arquivo
 5. As etapas de instrução para o painel (formatação: `**negrito**` / `*itálico*`)
-6. Opcional: uma notificação por e-mail a cada login (endereço do destinatário, remetente, `panel_url`, o endereço do domínio do painel com subdomínio, p. ex. `https://meu-dominio.com.br`; desde a v3.1.4 ele importa para a segurança, então informe exatamente o seu domínio)
+6. Opcional: uma notificação por e-mail a cada login (endereço do destinatário, remetente, `panel_url`, o endereço do domínio do painel com subdomínio, p. ex. `https://meu-dominio.com.br`; desde a v3.1.4 ele importa para a segurança, então informe exatamente o seu domínio). **`panel_url` é obrigatório ao ativar as notificações por e-mail** (o link do Panic Button no e-mail é montado a partir dele).
 7. Clique em "Gerar configuração" e baixe o arquivo `secret-key.php` gerado
 
 **Criptografia**: divide a senha mestra em fragmentos Shamir:

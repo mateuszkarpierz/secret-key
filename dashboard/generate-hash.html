@@ -285,6 +285,10 @@
             letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted);
         }
         .user-field-inner, .download-field-inner { display: flex; align-items: center; gap: 6px; }
+        /* Pole wymagane, które nie zostało uzupełnione (np. Link do panelu przy włączonym powiadomieniu e-mail) */
+        .download-field.field-invalid { background: var(--danger-dim); box-shadow: inset 0 0 0 1px var(--danger-border); }
+        .download-field.field-invalid .download-field-label { color: var(--danger); }
+        .download-field.field-invalid input::placeholder { color: var(--danger); opacity: 0.6; }
 
         /* ─── Pigułka kierunkowego + rozwijana lista krajów ─── */
         .cc-pill {
@@ -2231,6 +2235,7 @@ var I18N = {
         resetBtn: 'Wyczyść',
 
         errNoUsers: 'Podaj dane co najmniej jednego użytkownika (login + hasło).',
+        errNotifyPanelUrl: 'Przy włączonym powiadomieniu e-mail pole „Link do panelu” jest wymagane (z niego powstaje link Panic Button w mailu).',
         errPhoneInvalid: 'podaj poprawny kierunkowy (np. +48) i numer telefonu (4–15 cyfr).',
         errDuplicateKeyPrefix: 'Klucz „',
         errDuplicateKeySuffix: '" jest użyty więcej niż raz w sekcji „Pliki do pobrania" — klucze muszą być unikalne (to one trafiają do adresu pobierania).',
@@ -2372,6 +2377,7 @@ var I18N = {
         resetBtn: 'Clear',
 
         errNoUsers: 'Enter details for at least one user (login + password).',
+        errNotifyPanelUrl: 'With the e-mail notification switched on, the “Panel link” field is required (the Panic Button link in the email is built from it).',
         errPhoneInvalid: 'enter a valid country code (e.g. +48) and phone number (4–15 digits).',
         errDuplicateKeyPrefix: 'Key "',
         errDuplicateKeySuffix: '" is used more than once in the "Downloadable files" section — keys must be unique (they end up in the download URL).',
@@ -3255,7 +3261,7 @@ function toggleEmailNotifyBody(checkbox) {
     var body = document.getElementById('email-notify-body');
     if (!body) return;
     if (checkbox.checked) body.classList.add('open');
-    else body.classList.remove('open');
+    else { body.classList.remove('open'); clearNotifyPanelUrlInvalid(); }
 }
 
 // ══════════════════════════════════════════════
@@ -3521,6 +3527,7 @@ function resetAll() {
     document.getElementById('email-notify-from-email').value = '';
     document.getElementById('email-notify-from-name').value = '';
     document.getElementById('email-notify-panel-url').value = '';
+    clearNotifyPanelUrlInvalid();
     document.getElementById('results-area').innerHTML = '';
     window._lastGenerateData = null;
     window._lastFileContent  = null;
@@ -3644,6 +3651,44 @@ function validateSharesRequired() {
     }
     return true;
 }
+
+// Przy włączonym powiadomieniu e-mail panel_url jest wymagany: z niego powstaje link Panic Button
+// w mailu. Bez niego serwer musiałby zbudować domenę z nagłówka Host żądania.
+function validateNotifyPanelUrl() {
+    var enabled = document.getElementById('email-notify-enabled').checked;
+    var input   = document.getElementById('email-notify-panel-url');
+    if (enabled && input.value.trim() === '') {
+        document.getElementById('email-notify-body').classList.add('open');
+        input.closest('.download-field').classList.add('field-invalid');
+        showError(t('errNotifyPanelUrl'));
+        input.focus();
+        return false;
+    }
+    return true;
+}
+// Domena do autouzupełniania SMS (WebOTP) to sama domena: bez https://, ścieżki i wiodącego "@"
+// (to ostatnie dopisuje generator). Wpisane "https://twojadomena.pl/panel" daje "twojadomena.pl".
+function normalizeAutofillDomain(v) {
+    v = String(v || '').trim().replace(/^@+/, '').replace(/^[a-z][a-z0-9+.\-]*:\/\//i, '');
+    v = v.split(/[\/?#]/)[0].replace(/^@+/, '');
+    return v;
+}
+
+// Normalizacja adresu panelu przy generowaniu configu: bez spacji i końcowych ukośników,
+// z domyślnym https://, gdy użytkownik wpisał samą domenę. Jawne http:// zostaje bez zmian.
+function normalizePanelUrl(v) {
+    v = String(v || '').trim().replace(/\/+$/, '');
+    if (v === '') return '';
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    return v;
+}
+
+// Czerwone podświetlenie znika, gdy użytkownik zacznie wpisywać adres albo wyłączy powiadomienia.
+function clearNotifyPanelUrlInvalid() {
+    var f = document.getElementById('email-notify-panel-url').closest('.download-field');
+    if (f) f.classList.remove('field-invalid');
+}
+document.getElementById('email-notify-panel-url').addEventListener('input', clearNotifyPanelUrlInvalid);
 
 function validatePhones() {
     var cards = document.querySelectorAll('#user-list .user-card');
@@ -3935,11 +3980,12 @@ function doGenerate() {
     if (!validateSharesRequired()) return;
     if (!validateDownloadKeys()) return;
     if (!validateInstructionsMarkdown()) return;
+    if (!validateNotifyPanelUrl()) return;
     if (!validateUniqueUsers()) return;
 
     var smsToken      = document.getElementById('sms_token').value.trim();
     var smsSender     = document.getElementById('sms_sender').value.trim();
-    var smsAutofillDomain = document.getElementById('sms_autofill_domain').value.trim().replace(/^@+/, '');
+    var smsAutofillDomain = normalizeAutofillDomain(document.getElementById('sms_autofill_domain').value);
     if (smsAutofillDomain) smsAutofillDomain = '@' + smsAutofillDomain;
     var sharesRequired = parseInt(document.getElementById('shares_required').value, 10);
     var secretPassword = document.getElementById('secret_password').value;
@@ -3951,7 +3997,7 @@ function doGenerate() {
         to:        document.getElementById('email-notify-to').value.trim(),
         fromEmail: document.getElementById('email-notify-from-email').value.trim(),
         fromName:  document.getElementById('email-notify-from-name').value.trim(),
-        panelUrl:  document.getElementById('email-notify-panel-url').value.trim()
+        panelUrl:  normalizePanelUrl(document.getElementById('email-notify-panel-url').value)
     };
     var users        = collectUsers();
     var downloads    = collectDownloads();

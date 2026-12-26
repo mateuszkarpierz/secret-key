@@ -315,7 +315,7 @@ Otwórz `dashboard.html` lokalnie w przeglądarce. Zawiera trzy zakładki:
 3. Dla każdej wyznaczonej osoby: login, hasło, imię, nazwisko, numer telefonu i czy ma być widoczna na liście posiadaczy w panelu
 4. Pliki do pobrania (baza haseł, baza 2FA, instalator programu): klucz, etykieta przycisku, nazwa pliku
 5. Kroki instrukcji dla panelu (formatowanie `**pogrubienie**` / `*kursywa*`)
-6. Opcjonalnie: powiadomienie email o każdym logowaniu (adres odbiorcy, nadawca, `panel_url`: adres domeny panelu z subdomeną, np. `https://moja-domena.pl`; od v3.1.4 ma znaczenie dla bezpieczeństwa, więc wpisz dokładnie swoją domenę). *Wskazówka: niektóre powiadomienia mogą trafiać do spamu, warto dodać adres nadawcy do białej listy na skrzynce odbiorczej*
+6. Opcjonalnie: powiadomienie email o każdym logowaniu (adres odbiorcy, nadawca, `panel_url`: adres domeny panelu z subdomeną, np. `https://moja-domena.pl`; od v3.1.4 ma znaczenie dla bezpieczeństwa, więc wpisz dokładnie swoją domenę). **`panel_url` jest wymagany, gdy włączasz powiadomienia e-mail** (z niego powstaje link Panic Button w mailu). *Wskazówka: niektóre powiadomienia mogą trafiać do spamu, warto dodać adres nadawcy do białej listy na skrzynce odbiorczej*
 7. Kliknij „Generuj konfigurację" i pobierz wygenerowany plik `secret-key.php`
 
 **Szyfrowanie**: dzieli hasło główne na udziały Shamira:

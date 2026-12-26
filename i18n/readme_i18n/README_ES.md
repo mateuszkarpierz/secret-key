@@ -316,7 +316,7 @@ Abre `dashboard.html` localmente en tu navegador. Tiene tres pestañas:
 3. Para cada persona designada: usuario, contraseña, nombre, apellido, número de teléfono y si debe ser visible en la lista de titulares en el panel
 4. Archivos descargables (base de contraseñas, base 2FA, instalador del programa): clave, etiqueta del botón, nombre de archivo
 5. Los pasos de instrucciones para el panel (formato: `**negrita**` / `*cursiva*`)
-6. Opcional: una notificación por correo en cada inicio de sesión (dirección del destinatario, remitente, `panel_url`, la dirección del dominio del panel con subdominio, p. ej. `https://mi-dominio.es`; desde la v3.1.4 es relevante para la seguridad, así que introduce exactamente tu dominio)
+6. Opcional: una notificación por correo en cada inicio de sesión (dirección del destinatario, remitente, `panel_url`, la dirección del dominio del panel con subdominio, p. ej. `https://mi-dominio.es`; desde la v3.1.4 es relevante para la seguridad, así que introduce exactamente tu dominio). **`panel_url` es obligatorio al activar las notificaciones por correo** (de él se construye el enlace del Panic Button en el correo).
 7. Haz clic en «Generar configuración» y descarga el archivo `secret-key.php` generado
 
 **Encriptación**: divide la contraseña maestra en fragmentos Shamir:
