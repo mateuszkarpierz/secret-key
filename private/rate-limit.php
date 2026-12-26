@@ -112,6 +112,50 @@ function rateLimitCheckAndIncrement(string $key, int $maxAttempts, int $windowSe
 }
 
 /**
+ * Tylko sprawdza licznik (NIE zwiększa go). Służy do limitów, które mają liczyć wyłącznie
+ * zdarzenia zakończone sukcesem (np. wysłany SMS): najpierw rateLimitPeek(), po sukcesie rateLimitHit().
+ *
+ * @return array ['blocked' => bool, 'count' => int, 'retry_after' => int sekund do końca blokady]
+ */
+function rateLimitPeek(string $key, int $maxAttempts, int $windowSeconds): array {
+    $result = ['blocked' => false, 'count' => 0, 'retry_after' => 0];
+
+    rlWithLock(function (array $data) use ($key, $maxAttempts, $windowSeconds, &$result): array {
+        $now   = time();
+        $entry = $data[$key] ?? null;
+        if ($entry === null || $now - (int) $entry['since'] > $windowSeconds) {
+            return $data; // brak wpisu albo okno minęło — nic nie jest zablokowane
+        }
+        $result['count'] = (int) $entry['count'];
+        if ($entry['count'] >= $maxAttempts) {
+            $result['blocked']     = true;
+            $result['retry_after'] = max(0, $windowSeconds - ($now - (int) $entry['since']));
+        }
+        return $data;
+    });
+
+    return $result;
+}
+
+/**
+ * Zwiększa licznik o 1 bez sprawdzania limitu (parą do rateLimitPeek()).
+ * Okno liczone jest od pierwszego zdarzenia w serii, tak jak w rateLimitCheckAndIncrement().
+ */
+function rateLimitHit(string $key, int $windowSeconds): void {
+    rlWithLock(function (array $data) use ($key, $windowSeconds): array {
+        $now   = time();
+        $entry = $data[$key] ?? ['count' => 0, 'since' => $now];
+        if ($now - (int) $entry['since'] > $windowSeconds) {
+            $entry = ['count' => 0, 'since' => $now];
+        }
+        $entry['win'] = $windowSeconds;
+        $entry['count']++;
+        $data[$key] = $entry;
+        return $data;
+    });
+}
+
+/**
  * Zeruje licznik dla danego klucza (np. po udanym logowaniu).
  */
 function rateLimitReset(string $key): void {

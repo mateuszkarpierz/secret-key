@@ -59,6 +59,13 @@ define('PANIC_FAIL_LOG_WINDOW', 900); // 15 minut
 // Maksymalna liczba błędnych prób weryfikacji per sesja
 define('TWO_FA_MAX_ATTEMPTS', 3);
 
+// Limit wysłanych SMS-ów z kodem na jedno konto (logowanie + ponowne wysyłki łącznie).
+// 1 SMS przy logowaniu + 3 ponowienia = 4, potem blokada na SMS_SEND_WINDOW sekund od pierwszej wysyłki.
+// Liczą się tylko UDANE wysyłki, a licznik nie jest zerowany po logowaniu: nie da się go
+// obejść ponownym logowaniem ani nową sesją (chroni kredyty SMS i telefon właściciela konta).
+define('SMS_SEND_MAX',    4);
+define('SMS_SEND_WINDOW', 3600); // 1 godzina
+
 // Maksymalna liczba błędnych prób 2FA per IP w oknie czasowym
 define('TWO_FA_IP_MAX',       3);
 define('TWO_FA_IP_WINDOW',    3600); // 1 godzina
@@ -198,6 +205,10 @@ function requireLogin(): void {
 // Przy sukcesie NIE tworzy pełnej sesji — wysyła SMS i czeka na kod.
 // Pełna sesja powstaje dopiero po weryfikacji kodu w verify.php.
 
+function smsSendKey(string $username): string {
+    return 'smssend_' . md5($username);
+}
+
 function attemptLogin(string $username, string $password): array {
     $ip      = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
     $key     = 'ip_' . md5($ip);
@@ -260,6 +271,17 @@ function attemptLogin(string $username, string $password): array {
     $phoneFull = $phoneCc . $phone;    // pełny numer E.164 do wysyłki SMS
     $masked   = formatPhoneMasked($phoneCc, $phone);
 
+    // Limit SMS-ów na konto (hasło jest już poprawne, więc nie ujawnia to istnienia loginu).
+    $smsLimit = rateLimitPeek(smsSendKey($username), SMS_SEND_MAX, SMS_SEND_WINDOW);
+    if ($smsLimit['blocked']) {
+        sk_log("2FA SMS LIMIT: '$username' — limit " . SMS_SEND_MAX . " SMS-ów na " . (SMS_SEND_WINDOW / 60) . " min osiągnięty IP: $ip");
+        // Hasło było poprawne: zerujemy liczniki prób logowania, żeby kolejne wejścia nie kończyły się
+        // mylącym komunikatem o „nieudanych próbach”. Blokadę SMS-ów trzyma osobny licznik.
+        rateLimitReset($key);
+        rateLimitReset($userKey);
+        return ['status' => 'blocked', 'message' => t('sms_limit_reached')];
+    }
+
     // ── TRYB TESTOWY — usuń przed wdrożeniem na produkcję! ──
     // $smsResult = true; $code = '123456';
     // ────────────────────────────────────────────────────────
@@ -270,6 +292,8 @@ function attemptLogin(string $username, string $password): array {
         sk_log("2FA SMS ERROR: '$username' ($phoneFull) — $smsResult");
         return ['status' => 'sms_error', 'message' => t('auth_sms_send_failed')];
     }
+
+    rateLimitHit(smsSendKey($username), SMS_SEND_WINDOW); // liczymy tylko udane wysyłki
 
     rateLimitReset($key);
     rateLimitReset($userKey);

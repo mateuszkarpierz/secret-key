@@ -57,6 +57,14 @@ if (!$phone || !$phoneCc) {
 }
 $phoneFull = $phoneCc . $phone;
 
+// Limit SMS-ów na konto (wspólny z logowaniem, nie zależy od sesji)
+$smsLimit = rateLimitPeek(smsSendKey($username), SMS_SEND_MAX, SMS_SEND_WINDOW);
+if ($smsLimit['blocked']) {
+    sk_log("2FA SMS LIMIT (resend): '$username' — limit " . SMS_SEND_MAX . " SMS-ów na " . (SMS_SEND_WINDOW / 60) . " min osiągnięty IP: $ip");
+    echo json_encode(['status' => 'error', 'message' => t('sms_limit_reached')]);
+    exit;
+}
+
 // Wygeneruj nowy kod i wyślij
 $code      = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 $smsResult = sendSmsCode($phoneFull, $code);
@@ -66,6 +74,8 @@ if ($smsResult !== true) {
     echo json_encode(['status' => 'error', 'message' => t('resend_sms_failed')]);
     exit;
 }
+
+rateLimitHit(smsSendKey($username), SMS_SEND_WINDOW); // liczymy tylko udane wysyłki
 
 // Zaktualizuj kod, czas wygaśnięcia i timestamp wysłania w sesji
 $_SESSION['2fa_code']     = $code;

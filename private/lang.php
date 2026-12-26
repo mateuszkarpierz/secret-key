@@ -104,6 +104,7 @@ $lang = [
     // ── AUTH.PHP (komunikaty logowania — attemptLogin) ──
     'auth_too_many_attempts'      => 'Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut.',
     'auth_invalid_credentials'    => 'Nieprawidłowy login lub hasło. Sprawdź dane na swojej karcie Secret Key.',
+    'sms_limit_reached'           => 'Wysłano już maksymalną liczbę kodów SMS dla tego konta. Spróbuj ponownie za około godzinę.',
     'auth_sms_send_failed'        => 'Nie udało się wysłać SMS. Spróbuj ponownie za chwilę.',
 
     // ── DECRYPT/INDEX.PHP — nagłówek i powitanie ──
