@@ -157,6 +157,11 @@ function empty_state_box(string $message): string {
 }
 
 // ── TEKSTY INTERFEJSU (private/lang.php) ─────────────────
+// Bezpieczne wstawienie tekstu do JavaScript (cudzysłowy, nowe linie, </script>, polskie znaki)
+function js_str(string $text): string {
+    return json_encode($text, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+}
+
 function t(string $key, ...$args): string {
     global $lang;
     $text = $lang[$key] ?? $key;
@@ -188,16 +193,19 @@ function requireLogin(): void {
         exit;
     }
 
-    // Auto-logout po nieaktywności
+    // Twardy limit sesji: SESSION_TIMEOUT sekund od zalogowania (nie jest odnawiany aktywnością,
+    // ani odpytywaniem tl-status.php przez otwarty panel)
     $now = time();
-    if (!empty($_SESSION['last_activity']) && ($now - $_SESSION['last_activity']) > SESSION_TIMEOUT) {
+    if (empty($_SESSION['login_time'])) {
+        $_SESSION['login_time'] = $now;
+    }
+    if (($now - (int)$_SESSION['login_time']) > SESSION_TIMEOUT) {
         sk_log("AUTO-LOGOUT (timeout): " . ($_SESSION['display_name'] ?? '—') . " ('" . ($_SESSION['username'] ?? '—') . "') IP: " . ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
         $_SESSION = [];
         session_destroy();
         header('Location: ' . LOGIN_PAGE . '?timeout');
         exit;
     }
-    $_SESSION['last_activity'] = $now;
 }
 
 
@@ -258,7 +266,6 @@ function attemptLogin(string $username, string $password): array {
         $_SESSION['display_name'] = $displayName;
         $_SESSION['login_time']   = time();
         $_SESSION['pending_mail'] = true;
-        $_SESSION['last_activity'] = time();
         session_regenerate_id(true);
         sk_log("LOGIN SUCCESS (trusted device): $displayName ('$username') IP: $ip");
         return ['status' => 'trusted', 'redirect' => PROTECTED_PAGE, 'display_name' => $displayName];
@@ -464,30 +471,47 @@ function sendSmsCode(string $phone, string $code) {
 
 // ── ZAPAMIĘTAJ URZĄDZENIE ────────────────────────────────
 
+// Odczyt i zapis trusted_devices.json pod jedną blokadą (bez gubienia wpisów przy równoległych logowaniach).
+// $fn dostaje listę urządzeń i zwraca [nowa lista, czy zapisać, wynik].
+function tdWithLock(callable $fn, bool $create = true) {
+    $file = PRIVATE_DIR . '/trusted_devices.json';
+    if (!$create && !file_exists($file)) return null;
+    $fh = @fopen($file, 'c+');
+    if (!$fh) return null;
+    if (!flock($fh, LOCK_EX)) { fclose($fh); return null; }
+    $raw     = stream_get_contents($fh);
+    $devices = json_decode($raw === false ? '' : $raw, true);
+    if (!is_array($devices)) $devices = [];
+    [$devices, $write, $result] = $fn($devices);
+    if ($write) {
+        ftruncate($fh, 0);
+        rewind($fh);
+        fwrite($fh, json_encode(array_values($devices)));
+        fflush($fh);
+    }
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    return $result;
+}
+
 function rememberDevice(string $username): void {
     $token   = bin2hex(random_bytes(32)); // 64-znakowy losowy token
     $expires = time() + DEVICE_TOKEN_TTL;
-    $file    = PRIVATE_DIR . '/trusted_devices.json';
 
-    // Wczytaj istniejące tokeny
-    $devices = [];
-    if (file_exists($file)) {
-        $devices = json_decode(file_get_contents($file), true) ?? [];
-    }
+    tdWithLock(function(array $devices) use ($token, $expires, $username) {
+        // Usuń wygasłe tokeny
+        $now = time();
+        $devices = array_filter($devices, function($d) use ($now) { return isset($d['expires']) && $d['expires'] > $now; });
 
-    // Usuń wygasłe tokeny tego użytkownika
-    $now = time();
-    $devices = array_filter($devices, function($d) use ($now) { return isset($d['expires']) && $d['expires'] > $now; });
-
-    // Dodaj nowy token
-    $devices[] = [
-        'token'    => hash('sha256', $token),
-        'username' => $username,
-        'expires'  => $expires,
-        'ip'       => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
-    ];
-
-    file_put_contents($file, json_encode(array_values($devices)), LOCK_EX);
+        // Dodaj nowy token
+        $devices[] = [
+            'token'    => hash('sha256', $token),
+            'username' => $username,
+            'expires'  => $expires,
+            'ip'       => $_SERVER['REMOTE_ADDR'] ?? 'unknown',
+        ];
+        return [$devices, true, null];
+    });
 
     setcookie('sk_device', $token, [
         'expires'  => $expires,
@@ -504,33 +528,31 @@ function isTrustedDevice(string $username): bool {
     $token = $_COOKIE['sk_device'] ?? '';
     if ($token === '') return false;
 
-    $file = PRIVATE_DIR . '/trusted_devices.json';
-    if (!file_exists($file)) return false;
+    $hash = hash('sha256', $token);
 
-    $devices = json_decode(file_get_contents($file), true) ?? [];
-    $hash    = hash('sha256', $token);
-    $now     = time();
+    return (bool)tdWithLock(function(array $devices) use ($hash, $username) {
+        $now = time();
 
-    // Wyczyść wygasłe tokeny przy każdym sprawdzeniu
-    $cleaned = array_filter($devices, function($d) use ($now) {
-        return isset($d['expires']) && $d['expires'] > $now;
-    });
-    if (count($cleaned) !== count($devices)) {
-        file_put_contents($file, json_encode(array_values($cleaned)), LOCK_EX);
-    }
+        // Wyczyść wygasłe tokeny przy każdym sprawdzeniu
+        $cleaned = array_filter($devices, function($d) use ($now) {
+            return isset($d['expires']) && $d['expires'] > $now;
+        });
+        $changed = count($cleaned) !== count($devices);
 
-    foreach ($cleaned as $d) {
-        if (
-            isset($d['token'], $d['username'], $d['expires']) &&
-            $d['username'] === $username &&
-            $d['expires']  > $now &&
-            hash_equals($d['token'], $hash)
-        ) {
-            return true;
+        $found = false;
+        foreach ($cleaned as $d) {
+            if (
+                isset($d['token'], $d['username'], $d['expires']) &&
+                $d['username'] === $username &&
+                $d['expires']  > $now &&
+                hash_equals($d['token'], $hash)
+            ) {
+                $found = true;
+                break;
+            }
         }
-    }
-
-    return false;
+        return [$cleaned, $changed, $found];
+    }, false);
 }
 
 

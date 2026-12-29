@@ -283,7 +283,7 @@ The system combines **nine independent layers of protection**: compromising one 
 | 🚫 **Brute-force** | Rate limiting | 3 attempts/IP + 3 attempts/account in a 15-min window; 3 wrong SMS codes/hour. Persistent server-side counters (a file, independent of the client's session/cookies) |
 | 📱 **SMS 2FA** | 6-digit code | Cryptographically generated, valid for 10 min, 60s cooldown between sends |
 | 💻 **Trusted devices** | SHA-256, HttpOnly | Secure + SameSite=Strict, file outside `public_html`, 7-day TTL |
-| ⏱️ **Session** | Auto-logout | Session cookie with explicit HttpOnly + Secure + SameSite=Strict flags; 30-min timeout, session ID regenerated after every verification |
+| ⏱️ **Session** | Auto-logout | Session cookie with explicit HttpOnly + Secure + SameSite=Strict flags; hard 30-min limit from login, session ID regenerated after every verification |
 | 🖥️ **Interface protection** | DevTools detection | Detects developer tools, physically removes the DOM, logs the incident with IP, REF#, and duration |
 | 📥 **Gated downloads** | `download.php` + whitelist | Downloadable files live outside `public_html`; an active session is required, no direct URL, always logged server-side |
 

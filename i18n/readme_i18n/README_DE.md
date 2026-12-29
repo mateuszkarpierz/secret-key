@@ -283,7 +283,7 @@ Das System kombiniert **neun unabhängige Schutzebenen**: die Kompromittierung e
 | 🚫 **Brute-Force** | Rate Limiting | 3 Versuche/IP + 3 Versuche/Konto in einem 15-Minuten-Fenster; 3 falsche SMS-Codes/Stunde. Dauerhafte serverseitige Zähler (eine Datei, unabhängig von der Sitzung/den Cookies des Clients) |
 | 📱 **2FA per SMS** | 6-stelliger Code | Kryptografisch generiert, 10 Minuten gültig, 60 Sekunden Abkühlzeit zwischen den Versendungen |
 | 💻 **Vertrauenswürdige Geräte** | SHA-256, HttpOnly | Secure + SameSite=Strict, Datei außerhalb von `public_html`, TTL 7 Tage |
-| ⏱️ **Sitzung** | Auto-Logout | Sitzungscookie mit expliziten HttpOnly- + Secure- + SameSite=Strict-Flags; 30-Minuten-Timeout, Erneuerung der Sitzungs-ID nach jeder Verifizierung |
+| ⏱️ **Sitzung** | Auto-Logout | Sitzungscookie mit expliziten HttpOnly- + Secure- + SameSite=Strict-Flags; hartes 30-Minuten-Limit ab Anmeldung, Erneuerung der Sitzungs-ID nach jeder Verifizierung |
 | 🖥️ **Oberflächenschutz** | DevTools-Erkennung | Erkennt Entwicklertools, entfernt das DOM physisch, protokolliert den Vorfall mit IP, REF# und Dauer |
 | 📥 **Geschützte Downloads** | `download.php` + Whitelist | Herunterladbare Dateien liegen außerhalb von `public_html`; eine aktive Sitzung ist erforderlich, keine direkte URL, immer serverseitig protokolliert |
 

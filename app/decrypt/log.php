@@ -50,6 +50,7 @@ if ($event === 'DECRYPT SUCCESS') {
     }
 }
 
-sk_log($event . ': ' . $display . ' (' . $username . ') keys: ' . $keys . $verifiedBySuffix . ' IP: ' . $ip);
+// Zdarzenie zgłasza przeglądarka (nie serwer), więc oznaczamy je w logu jako (klient)
+sk_log($event . ' (klient): ' . $display . ' (' . $username . ') keys: ' . $keys . $verifiedBySuffix . ' IP: ' . $ip);
 
 http_response_code(200);

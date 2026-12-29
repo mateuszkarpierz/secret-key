@@ -943,20 +943,20 @@ $timedOut  = isset($_GET['timeout']);
     var CSRF_TOKEN = '<?= generateCsrfToken() ?>';
     // ─── Teksty UI wstrzykiwane z private/lang.php (patrz t() w auth.php) ───
     var I18N = {
-        emptyFields:      '<?= addslashes(t('login_empty_fields')) ?>',
-        welcomeBack:      '<?= addslashes(t('login_welcome_back')) ?>',
-        welcome:          '<?= addslashes(t('login_welcome')) ?>',
-        genericError:     '<?= addslashes(t('common_error_generic')) ?>',
-        connectionError:  '<?= addslashes(t('common_error_connection')) ?>',
-        resendSending:    '<?= addslashes(t('twofa_resend_sending')) ?>',
-        resendReady:      '<?= addslashes(t('twofa_resend_btn_ready')) ?>',
-        smsSendFailed:    '<?= addslashes(t('resend_sms_failed')) ?>',
-        verifying:        '<?= addslashes(t('twofa_verifying')) ?>',
-        resendWaitingPrefix: '<?= addslashes(t('twofa_resend_btn_waiting')) ?>',
-        unit1:            '<?= addslashes(t('twofa_resend_unit_1')) ?>',
-        unitFew:          '<?= addslashes(t('twofa_resend_unit_few')) ?>',
-        unitMany:         '<?= addslashes(t('twofa_resend_unit_many')) ?>',
-        refPrefix:        '<?= addslashes(t('jokescreen_ref_prefix')) ?>'
+        emptyFields:      <?= js_str(t('login_empty_fields')) ?>,
+        welcomeBack:      <?= js_str(t('login_welcome_back')) ?>,
+        welcome:          <?= js_str(t('login_welcome')) ?>,
+        genericError:     <?= js_str(t('common_error_generic')) ?>,
+        connectionError:  <?= js_str(t('common_error_connection')) ?>,
+        resendSending:    <?= js_str(t('twofa_resend_sending')) ?>,
+        resendReady:      <?= js_str(t('twofa_resend_btn_ready')) ?>,
+        smsSendFailed:    <?= js_str(t('resend_sms_failed')) ?>,
+        verifying:        <?= js_str(t('twofa_verifying')) ?>,
+        resendWaitingPrefix: <?= js_str(t('twofa_resend_btn_waiting')) ?>,
+        unit1:            <?= js_str(t('twofa_resend_unit_1')) ?>,
+        unitFew:          <?= js_str(t('twofa_resend_unit_few')) ?>,
+        unitMany:         <?= js_str(t('twofa_resend_unit_many')) ?>,
+        refPrefix:        <?= js_str(t('jokescreen_ref_prefix')) ?>
     };
 
     // ─── Loading screen ───

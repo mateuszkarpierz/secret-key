@@ -83,7 +83,8 @@ sk_log("DOWNLOAD: $display ('$username') plik: $filename IP: $ip");
 
 // Strumieniowanie pliku
 header('Content-Type: application/octet-stream');
-header('Content-Disposition: attachment; filename="' . $filename . '"');
+$safeAscii = preg_replace('/[^A-Za-z0-9._-]/', '_', $filename);
+header('Content-Disposition: attachment; filename="' . $safeAscii . '"; filename*=UTF-8\'\'' . rawurlencode($filename));
 header('Content-Length: ' . filesize($filepath));
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('Pragma: no-cache');

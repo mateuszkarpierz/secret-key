@@ -42,7 +42,7 @@ $lang = [
 
     // ── LOGIN.PHP — krok 1 (login + hasło) ──
     'login_page_title'            => 'Logowanie — Secret Key',
-    'login_session_expired'       => 'Sesja wygasła z powodu nieaktywności.',
+    'login_session_expired'       => 'Sesja wygasła. Zaloguj się ponownie.',
     // UWAGA: poniższe klucze (login_card_intro, login_hint_box, login_footer_restricted)
     // renderują się BEZ htmlspecialchars() — świadomie zawierają znaczniki HTML
     // (<strong>, &nbsp;). Edytując zachowaj tagi/encje, albo usuń je całkiem —

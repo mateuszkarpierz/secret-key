@@ -1242,7 +1242,7 @@ $session_login_dt = date('d.m.Y H:i:s', $session_login_ts);
     </main>
 
     <footer class="footer">
-        <div class="footer-version"><?= htmlspecialchars(t('footer_system_version')) ?> v3.2.3</div>
+        <div class="footer-version"><?= htmlspecialchars(t('footer_system_version')) ?> v3.2.4</div>
         <div class="session-info">
             <span class="si-item">
                 <span class="si-label"><?= htmlspecialchars(t('session_info_ip')) ?></span>
@@ -1411,8 +1411,14 @@ $session_login_dt = date('d.m.Y H:i:s', $session_login_ts);
         if (dlStatusPollTimer) return; // już działa
         dlStatusPollTimer = setInterval(function() {
             fetch('tl-status.php')
-                .then(function(r) { return r.json(); })
-                .then(function(res) {
+                .then(function(r) { return r.text(); })
+                .then(function(txt) {
+                    var res;
+                    try { res = JSON.parse(txt); } catch (e) {
+                        // Odpowiedź nie jest JSON-em: serwer przekierował na stronę logowania (sesja wygasła)
+                        doLogout('timeout');
+                        return;
+                    }
                     if (res && res.state && res.state !== knownState) {
                         location.reload();
                     }
@@ -1556,16 +1562,16 @@ $session_login_dt = date('d.m.Y H:i:s', $session_login_ts);
     }
     // ─── Teksty UI wstrzykiwane z private/lang.php (patrz t() w auth.php) ───
     var I18N_JS = {
-        personRevealBtn:   '<?= addslashes(t('panel_person_reveal_btn')) ?>',
-        personNameLabel:   '<?= addslashes(t('panel_person_name_label')) ?>',
-        personPhoneLabel:  '<?= addslashes(t('panel_person_phone_label')) ?>',
-        errorPrefix:       '<?= addslashes(t('panel_decrypt_error_prefix')) ?>',
-        jokescreenRefPrefix: '<?= addslashes(t('jokescreen_ref_prefix')) ?>',
-        secretRejected:     '<?= addslashes(t('panel_secret_rejected')) ?>',
-        secretRateLimited:  '<?= addslashes(t('panel_secret_rate_limited')) ?>',
-        secretNetworkError: '<?= addslashes(t('panel_secret_network_error')) ?>',
-        decryptFailed:      '<?= addslashes(t('panel_decrypt_failed')) ?>',
-        personRevealError:  '<?= addslashes($personRevealError) ?>'
+        personRevealBtn:   <?= js_str(t('panel_person_reveal_btn')) ?>,
+        personNameLabel:   <?= js_str(t('panel_person_name_label')) ?>,
+        personPhoneLabel:  <?= js_str(t('panel_person_phone_label')) ?>,
+        errorPrefix:       <?= js_str(t('panel_decrypt_error_prefix')) ?>,
+        jokescreenRefPrefix: <?= js_str(t('jokescreen_ref_prefix')) ?>,
+        secretRejected:     <?= js_str(t('panel_secret_rejected')) ?>,
+        secretRateLimited:  <?= js_str(t('panel_secret_rate_limited')) ?>,
+        secretNetworkError: <?= js_str(t('panel_secret_network_error')) ?>,
+        decryptFailed:      <?= js_str(t('panel_decrypt_failed')) ?>,
+        personRevealError:  <?= js_str($personRevealError) ?>
     };
     // ─── Lista posiadaczy: tu są tylko numery wierszy. Dane osoby pobiera reveal.php po kliknięciu (filtr show_in_panel po stronie serwera) ───
     var persons = <?= json_encode($personsForJs, JSON_UNESCAPED_UNICODE) ?>;
@@ -2184,23 +2190,14 @@ $session_login_dt = date('d.m.Y H:i:s', $session_login_ts);
     </script>
 
     <script>
-    // ─── Auto-logout po nieaktywności (30 min) ───
+    // ─── Twardy limit sesji (domyślnie 30 min od zalogowania, stała SESSION_TIMEOUT) ───
+    // Licznik jednorazowy, liczony od chwili zalogowania (czas serwera), więc ani aktywność,
+    // ani przeładowanie strony nie przedłużają sesji.
     (function() {
-        var TIMEOUT_MS = <?= SESSION_TIMEOUT ?> * 1000;
-        var timer;
-
-        function resetTimer() {
-            clearTimeout(timer);
-            timer = setTimeout(function() {
-                doLogout('timeout');
-            }, TIMEOUT_MS);
-        }
-
-        ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(function(evt) {
-            document.addEventListener(evt, resetTimer, { passive: true });
-        });
-
-        resetTimer();
+        var remainingMs = (<?= (int)$session_login_ts ?> + <?= (int)SESSION_TIMEOUT ?> - <?= time() ?>) * 1000;
+        setTimeout(function() {
+            doLogout('timeout');
+        }, Math.max(remainingMs, 0));
     })();
     </script>
 

@@ -283,7 +283,7 @@ System łączy **dziewięć niezależnych warstw ochrony**: kompromitacja jednej
 | 🚫 **Brute-force** | Rate limiting | 3 próby/IP + 3 próby/konto w oknie 15 min; 3 błędne kody SMS/h. Liczniki trwałe po stronie serwera (plik, niezależny od sesji/cookies klienta) |
 | 📱 **2FA SMS** | Kod 6-cyfrowy | Generowany kryptograficznie, ważny 10 min, cooldown 60s między wysyłkami |
 | 💻 **Trusted devices** | SHA-256, HttpOnly | Secure + SameSite=Strict, plik poza `public_html`, TTL 7 dni |
-| ⏱️ **Sesja** | Auto-logout | Ciasteczko sesji z jawnymi flagami HttpOnly + Secure + SameSite=Strict; 30 min timeout, odnowienie identyfikatora sesji po każdej weryfikacji |
+| ⏱️ **Sesja** | Auto-logout | Ciasteczko sesji z jawnymi flagami HttpOnly + Secure + SameSite=Strict; limit sesji 30 min od zalogowania, odnowienie identyfikatora sesji po każdej weryfikacji |
 | 🖥️ **Ochrona interfejsu** | DevTools detect | Detekcja narzędzi deweloperskich, fizyczne usunięcie DOM, rejestracja incydentu w logach z IP, REF# i czasem trwania |
 | 📥 **Bramkowane pobieranie** | `download.php` + biała lista | Pliki do pobrania leżą poza `public_html`; wymagana aktywna sesja, brak bezpośredniego URL, log zawsze po stronie serwera |
 | 🚨 **Ochrona przed zmową powierników** | Timelock 48h + Panic Button + weryfikacja serwerowa | Pierwsza udana rekonstrukcja hasła (opcjonalnie zweryfikowana po stronie serwera przez `SECRET_HASH`) blokuje pobieranie plików na 48h i wysyła alert e-mail z jednorazowym linkiem do natychmiastowego, trwałego zablokowania dostępu (patrz niżej) |

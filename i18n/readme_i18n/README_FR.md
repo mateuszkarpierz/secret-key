@@ -283,7 +283,7 @@ Le système combine **neuf couches de protection indépendantes** : la compromis
 | 🚫 **Brute-force** | Rate limiting | 3 tentatives/IP + 3 tentatives/compte sur une fenêtre de 15 min ; 3 codes SMS erronés/heure. Compteurs persistants côté serveur (un fichier, indépendant de la session/des cookies du client) |
 | 📱 **2FA par SMS** | Code à 6 chiffres | Généré cryptographiquement, valable 10 min, délai de 60 s entre les envois |
 | 💻 **Appareils de confiance** | SHA-256, HttpOnly | Secure + SameSite=Strict, fichier en dehors de `public_html`, TTL 7 jours |
-| ⏱️ **Session** | Déconnexion automatique | Cookie de session avec drapeaux explicites HttpOnly + Secure + SameSite=Strict ; délai de 30 min, régénération de l'identifiant de session après chaque vérification |
+| ⏱️ **Session** | Déconnexion automatique | Cookie de session avec drapeaux explicites HttpOnly + Secure + SameSite=Strict ; limite stricte de 30 min depuis la connexion, régénération de l'identifiant de session après chaque vérification |
 | 🖥️ **Protection de l'interface** | Détection DevTools | Détecte les outils de développement, supprime physiquement le DOM, enregistre l'incident avec IP, REF# et durée |
 | 📥 **Téléchargements contrôlés** | `download.php` + liste blanche | Les fichiers téléchargeables se trouvent en dehors de `public_html` ; une session active est requise, aucune URL directe, toujours journalisé côté serveur |
 
